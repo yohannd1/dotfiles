@@ -227,4 +227,8 @@ case "$DOTF_DEVNAME" in
     ;;
 esac
 
-export QT_SCALE_FACTOR="${DOTF_SCALE:-1}"
+# cap out QT_SCALE_FACTOR if it's too small
+export QT_SCALE_FACTOR="$(awk -v DOTF_SCALE="${DOTF_SCALE:-1}" 'BEGIN {
+  if (DOTF_SCALE > 1.0) { print DOTF_SCALE; }
+  else { print 1.0; }
+} ')"
