@@ -328,3 +328,15 @@
          (defer (do (:close ,in-pipe) (:wait ,proc))
            ,;body))))
   )
+
+(defn shuffle
+  "Shuffle an array."
+  [arr &opt start end]
+
+  (def i-start (or start 0))
+  (def i-end (or end (length arr)))
+  (loop [i :range [i-start i-end]]
+    (def j (-> (math/random) (* (- i-end i-start 1)) (math/round) (+ i-start)))
+    (def tmp (in arr i))
+    (set (arr i) (in arr j))
+    (set (arr j) tmp)))

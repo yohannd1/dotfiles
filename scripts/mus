@@ -8,18 +8,6 @@
 (def HOME (-> (os/getenv "HOME") (assert "no HOME set..?")))
 (def state-path (string/format "%s/mus.state" TMPDIR))
 
-(defn shuffle
-  "Shuffle an array."
-  [arr &opt start end]
-
-  (def i-start (or start 0))
-  (def i-end (or end (length arr)))
-  (loop [i :range [i-start i-end]]
-    (def j (-> (math/random) (* (- i-end i-start 1)) (math/round) (+ i-start)))
-    (def tmp (in arr i))
-    (set (arr i) (in arr j))
-    (set (arr j) tmp)))
-
 (def get-ext-kind
   (do
     (def music-exts
