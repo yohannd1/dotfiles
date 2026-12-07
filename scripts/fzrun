@@ -40,7 +40,7 @@
       (string/trim .x)
       (string/split "\n" .x)))
 
-  (if-let [[n _] (try-brief (fzagnostic bins :prompt "Binary:"))]
+  (if-let [[n _] (try-brief (fzagnostic bins :message "Binary:"))]
     (run-shell (in bins n) add-to-recent)
     (os/exit 1)))
 
@@ -74,7 +74,7 @@
 
   (def actions [;base-actions ;recent-cmds])
 
-  (if-let [[n _] (try-brief (fzagnostic (map first actions) :prompt "Run: "))]
+  (if-let [[n _] (try-brief (fzagnostic (map first actions) :message "Run: "))]
     (if-let [act (get actions n)]
       (-> act (in 1) (apply))
       (die "out of range choice: %q" n))

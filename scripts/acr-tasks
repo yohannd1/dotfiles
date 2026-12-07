@@ -73,7 +73,7 @@
         (array/concat choices (map |($ :content) tasks))
         (for _ 0 (length tasks) (array/push paths path))))
 
-    (if-let [[idx _] (try-brief (fzagnostic choices :prompt "Task:"))]
+    (if-let [[idx _] (try-brief (fzagnostic choices :message "Task:"))]
       [(in paths idx) (in all-tasks idx)]))
 
   (case subcmd
