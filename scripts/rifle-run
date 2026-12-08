@@ -320,7 +320,8 @@ elif isLang 'latex' || isLang 'tex'; then
     # OPEN_GUI=1 open "$tmp/$name.pdf"
 
     # with live reload :)
-    latexmk -pvc -pdf -outdir="$tmp" "$file" </dev/null
+    # TODO: might wanna try out -pdf or -lualatex instead of -xelatex
+    latexmk -pvc -xelatex -outdir="$tmp" "$file" </dev/null
   }
 
 elif isLang 'lisp'; then
