@@ -160,6 +160,11 @@ elif isLang 'alda'; then
     alda play --file "$file"
   }
 
+elif isLang 'awk'; then
+  do_run() {
+    awk -f "$file"
+  }
+
 elif isLang 'buzz'; then
   do_run() { buzz "$file"; }
 

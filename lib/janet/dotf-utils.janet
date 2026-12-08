@@ -114,7 +114,7 @@
   On success, returns a tuple `[n s]` (where `n` is the index of the choice and
   `s` is the text string); on failure/cancellation, returns nil.
   ```
-  [choices &named prompt starting-number error-func]
+  [choices &named message starting-number error-func]
 
   (default error-func error)
   (default starting-number 0)
@@ -125,8 +125,8 @@
       (string "%0" idx-string-len "d : %s\n")))
 
   (var arglist ["fzagnostic"])
-  (unless (nil? prompt)
-    (set arglist (tuple ;arglist "-p" prompt)))
+  (unless (nil? message)
+    (set arglist (tuple ;arglist "-p" message)))
 
   (defn write [f]
     (for i 0 (length choices)
