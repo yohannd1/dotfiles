@@ -5,6 +5,7 @@
 set -ue
 
 exists() { command -v "$1" >/dev/null 2>/dev/null; }
+isAndroid() { test "$(uname -o)" = Android; }
 
 prefix=${PREFIX:-/usr/bin}
 
@@ -12,6 +13,8 @@ if exists gtrash; then
   exec gtrash put "$@"
 elif exists trashy; then
   exec trashy put "$@"
+elif isAndroid; then
+  exec termux-trash-put "$@"
 elif exists "$PREFIX/trash-put"; then
   # probably the "original impl" in the trash-cli package
   exec "$PREFIX/trash-put" "$@"
