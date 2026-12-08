@@ -2,11 +2,12 @@
 
 set -e
 progname=$(basename "$0")
+here=$(dirname "$0")
 
 exists() { command -v "$1" >/dev/null 2>/dev/null; }
 
 showHelp() {
-cat >&2 <<EOF
+  cat >&2 <<EOF
 $progname: a script for bootstrapping my settings/dotfiles.
 Usage: $progname <ACTION> <DEST>
 ACTION := { https | https-shallow | ssh | https-to-ssh }
@@ -36,22 +37,7 @@ if [ "$1" != https-to-ssh ] && [ -e "$2" ]; then
   exit 1
 fi
 
-# TODO: get the similar thing from LARBS or something and put it here instead
-for dependency in git python3; do
-  if ! exists "$dependency"; then
-    printf >&2 "Could not find %s in PATH - attempting to install it...\n" "$dependency"
-    if exists pacman; then
-      sudo pacman -Syy "$dependency"
-    elif exists apt; then
-      sudo apt install "$dependency"
-    elif exists apt-get; then
-      sudo apt-get install "$dependency"
-    else
-      printf >&2 "Could not find your package manager. Please install said dependency manually.\n"
-      exit 1
-    fi
-  fi
-done
+"$here/pkgs.bash" setup
 
 case "$1" in
   https-to-ssh)
