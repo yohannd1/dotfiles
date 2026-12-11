@@ -181,7 +181,7 @@ ext_ft.v = function()
 end
 ext_ft.xdc = "tcl" -- Xilinx/Vivado constraint files
 ext_ft.yy = function()
-  -- this might refer to either yacc files or gamemaker data
+  -- this might refer to either yacc files or gamemaker "objects"
   local filetype = vim.fn.search("^{") > 0 and "json" or "yacc"
   setLocals { filetype = filetype }
 end
@@ -207,8 +207,10 @@ ft.gml = function()
     foldenable = true,
     foldmarker = "#region,#endregion",
     commentstring = "// %s",
+    comments = "sO:* -,mO:*  ,exO:*/,s1:/*,mb:*,ex:*/,:///,://",
     textwidth = 999,
   }
+  vim.cmd("setlocal formatoptions+=cro")
   setTabIndent(4)
 end
 
