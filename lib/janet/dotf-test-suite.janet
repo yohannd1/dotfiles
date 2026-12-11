@@ -5,8 +5,19 @@
 (use dotf-utils)
 (use dotf-git)
 (use dotf-cli)
+(use dotf-json)
 
-(defn- test-utils []
+(defmacro- assert= [lhs rhs]
+  (with-syms [-lhs -rhs]
+    ~(let [,-lhs ,lhs
+           ,-rhs ,rhs]
+       (unless (= ,-lhs ,-rhs)
+         (eprint "assert= failed:")
+         (eprintf "  (L) %n -> %n" ',lhs ,-lhs)
+         (eprintf "  (R) %n -> %n" ',rhs ,-rhs)
+         (error "assertion failure (see stderr output)")))))
+
+(defn test-utils []
   # Test stable-sort with plain numbers
   (def arr @[9 8 3 2 1 4])
   (stable-sort arr)
@@ -65,11 +76,21 @@
   (each [a b] cases
     (assert (= (acr-parse-task-line a) b))))
 
+(defn test-json []
+  (def parse-pairs
+    [[`{"a": 10, "b": 20}` {"a" 10 "b" 20}]
+     [`[1, 5, 3, 2, 8]` [1 5 3 2 8]]
+     [`"foo"` "foo"]])
+
+  (each [lhs rhs] parse-pairs
+    (assert= (json/parse lhs) rhs)))
+
 (defn test-all []
   (def to-test
     [["dotf-utils" test-utils]
      ["dotf-cli" test-cli]
-     ["dotf-acr" test-acr]])
+     ["dotf-acr" test-acr]
+     ["dotf-json" test-json]])
 
   (each [name func] to-test
     (eprint name ": testing...")
