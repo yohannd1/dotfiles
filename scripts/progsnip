@@ -2,6 +2,8 @@
 
 (use dotf-path)
 
+(var *ftype* nil)
+
 (defn .vhdl-arch [arch entity]
   (printf "architecture %s of %s is" arch entity)
   (printf "begin")
@@ -65,6 +67,18 @@
       (rec (-> i (inc) (mod 24)))))
   (rec start))
 
+(defn escape-expr [expr]
+  (string/format "%j" (string/format "%n" expr)))
+
+(defn .trace
+  "Inserts a code to debug-trace an expression."
+  [expr]
+
+  (case *ftype*
+    "c" (print `printf("%s = %d\n", ` (escape-expr expr) `, ` expr `);`)
+    "janet" (printf "%q" ~(printf "%q = %q" (quote ,expr) ,expr))
+    (print "Unsupported filetype " *ftype*)))
+
 (defn ?
   "Aux function for listing known snippets."
   []
@@ -74,6 +88,8 @@
     (filter |(= (string/slice $ 0 1) ".") .x)
     (string/join .x " ")
     (printf "%s" .x)))
+
+(set *ftype* (os/getenv "PROGSNIP_FTYPE"))
 
 (as->
   (:read stdin :all) .x
