@@ -3,6 +3,7 @@
 (use dotf-acr)
 (use dotf-path)
 (use dotf-utils)
+(use dotf-git)
 (use dotf-cli)
 
 (defn- test-utils []
@@ -20,7 +21,11 @@
 
   # Test remove-prefix and remove-suffix
   (assert (= (remove-suffix "@%foo" "oo") "@%f"))
-  (assert (= (remove-prefix "foo@%" "fo") "o@%")))
+  (assert (= (remove-prefix "foo@%" "fo") "o@%"))
+
+  # Test a simple subprocess that writes to stdout
+  (assert (-> (run<stdout ["echo" "HELLO WORLD"]) string/trim
+              (= "HELLO WORLD"))))
 
 (defn test-cli []
   (defn multi-in [ds ks]

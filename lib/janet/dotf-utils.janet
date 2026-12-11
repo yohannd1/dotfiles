@@ -1,98 +1,106 @@
 (defn run<
-  "Run a subprocess and communicate with it.
-  Starts it with the program name and arguments from `args`, and receives options in `env`.
+  ``Run a subprocess and communicate with it.
 
-  Valid options are :in, :out and :err, referring to said descriptors, and they can be one of either:
-  - a string/buffer, which is read from in the case of :in, and written into otherwise;
-  - a function, which receives the file descriptor;"
-  [args &opt env]
+  Starts it with the program name and arguments from `args`, and receives
+  options in `opts`.
 
-  # FIXME: improve this ugly fuck ass spaghetti code
-  # TODO: fix the doc. It's not clear.
-  # TODO: "ignore" thingy that redirects traffic to /dev/null or ignores it
+  Valid fields for `opts` are :in, :out and :err, referring to said descriptors
+  of the running process. For each specified one, a fiber is started with the
+  objective of processing (reading or writing) the pipe of the subprocess.
 
-  (default env {})
+  As such, the possible values are:
+  - a string/buffer, which is read from in the case of :in, and written into
+  otherwise;
+  - a function, which receives the pipe and runs in the event loop reading or
+  writing to it;
 
-  (defn make-reader-fn [kw]
-    (def ei (get env kw))
+  Returns once all fibers, and the subprocess, are finished.``
+  [args &opt opts]
+
+  (default opts {})
+
+  (defn setup-reader
+    "Sets up a reader for `name` (:out or :err)"
+    [name pipe]
+    (def val (get opts name))
     (cond
-      (nil? ei) nil
-
-      (true? ei)
-      (fn [pipe]
-        (def buf @"")
-        (ev/spawn
+      (true? val)
+      (let [buf @""]
+        (defn func []
           (while (def x (:read pipe 4096))
             (buffer/push-string buf x)))
-        buf)
+        {:return buf :job func})
 
-      (function? ei)
-      (fn [pipe]
-        (ev/spawn
+      (function? val)
+      (let [buf @""]
+        (defn func []
           (defer (:close pipe)
-            (ei pipe))))
+            (val pipe)))
+        {:return buf :job func})
 
-      (error (string/format "bad argument of type %q" (type ei)))))
+      (error (string "bad argument for " name " of type " (type val)))))
 
-  (defn make-writer-fn []
-    (def ei (get env :in))
+  (defn setup-writer
+    "Sets up a writer for `name` (:in)"
+    [name pipe]
+    (def val (get opts name))
     (cond
-      (nil? ei) nil
-
-      (or (string? ei) (buffer? ei))
-      (fn [pipe]
-        (ev/spawn
+      (bytes? val)
+      (do
+        (defn func []
           (defer (:close pipe)
-            (:write pipe ei))))
+            (:write pipe val)))
+        {:return nil :job func})
 
-      (function? ei)
-      (fn [pipe]
-        (ev/spawn
+      (function? val)
+      (do
+        (defn func []
           (defer (:close pipe)
-            (ei pipe))))
+            (val pipe)))
+        {:return nil :job func})
 
-      (error (string/format "bad argument: %q" ei))))
+      (error (string "bad argument for " name " of type " (type val)))))
 
-  (def in-fn (make-writer-fn))
-  (def out-fn (make-reader-fn :out))
-  (def err-fn (make-reader-fn :err))
+  (def setup-funcs
+    {:in setup-writer
+     :out setup-reader
+     :err setup-reader})
 
-  (def spawn-args @{})
-  (when out-fn
-    (set (spawn-args :out) :pipe))
-  (when err-fn
-    (set (spawn-args :err) :pipe))
-  (when in-fn
-    (set (spawn-args :in) :pipe))
+  (def wanted-pipes (->> setup-funcs keys (filter |(truthy? (in opts $)))))
 
-  (def proc
-    (os/spawn args :p spawn-args))
+  (def spawn-opts @{})
+  (each name wanted-pipes
+    (set (spawn-opts name) :pipe))
+  (def proc (os/spawn args :p spawn-opts))
 
   (def ret @{})
-  (when out-fn
-    (set (ret :out) (out-fn (in proc :out))))
-  (when err-fn
-    (set (ret :err) (err-fn (in proc :err))))
-  (when in-fn
-    (in-fn (in proc :in)))
+  (def jobs @[])
 
-  (defn try-close [x]
-    (when x (:close x)))
+  (each name wanted-pipes
+    (def setup (in setup-funcs name))
+    (def pipe (in proc name))
+    (def ret2 (setup name pipe))
+    (when (def job (in ret2 :job))
+      (array/push jobs job))
+    (set (ret name) (in ret2 :return)))
+
+  (defn wait-job []
+    (set (ret :code) (:wait proc)))
+  (array/push jobs wait-job)
 
   (defer
-    (do
-      (try-close (in proc :out))
-      (try-close (in proc :err)))
-    (set (ret :code) (:wait proc))
+    (each name wanted-pipes
+      (:close (in proc name)))
+    (ev/go-gather jobs)
     ret))
 
 (defn run<stdout
-  "Runs the specified command and returns either its stdout (if successful) or nil (if not successful)."
+  "Runs the specified command and returns either its stdout (if successful) or
+  nil (if not successful)."
   [args]
 
-  (match (run< args {:out true})
-    {:code 0 :out x} x
-    _ nil))
+  (def {:code code :out out} (run< args {:out true}))
+  (if (zero? code) out nil))
 
 (defn exec-then-exit
   "Executes the program `args` and exits with its exit code."
