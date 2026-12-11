@@ -311,7 +311,11 @@ create_cmd("ToggleCursorLine", [[set cursorline!]], {})
 create_cmd("ToggleCursorColumn", [[set cursorcolumn!]], {})
 create_cmd("SoftWrapBindsEnable", lazy(utils.setSoftWrapBinds, true), {})
 create_cmd("SoftWrapBindsDisable", lazy(utils.setSoftWrapBinds, false), {})
-create_cmd("ProgSnipLine", [[.!progsnip]], {})
+create_cmd("ProgSnipLine", function()
+  vim.env.PROGSNIP_FTYPE = vim.bo.filetype
+  vim.cmd(".!progsnip")
+  vim.env.PROGSNIP_FTYPE = nil
+end)
 -- create_cmd("ProgSnipVisual", function()
 --   local text = M.getVisualRegion()
 --   local obj = vim.system({"progsnip"}, { text = true, stdin = text }):wait()
