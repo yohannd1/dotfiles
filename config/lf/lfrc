@@ -157,8 +157,14 @@ cmd move-here :${{ PROMPT_ON_ERROR=1 d.fileman-actions move-here "$fs" }}; unsel
 cmd copy-here :${{ PROMPT_ON_ERROR=1 d.fileman-actions copy-here "$fs" }}; unselect; reload
 cmd extract ${{ PROMPT_ON_ERROR=1 d.fileman-actions extract "$f" }}
 cmd flatten ${{ PROMPT_ON_ERROR=1 d.fileman-actions flatten "$f" }}
+cmd sizes ${{ tree --du -h --sort=size | less }}
 
-cmd filter-music :set filtermethod regex; filter '\.(ogg|m4a|mp3|wav|flac|ogx|opus)$'
+cmd filter-music :set filtermethod regex; setfilter '\.(ogg|m4a|mp3|wav|flac|ogx|opus)$'
+cmd filter-images :set filtermethod regex; setfilter '\.(png|jpg|jpeg|gif|tiff|webp|jxl|svg)$'
+cmd filter-video :set filtermethod regex; setfilter '\.(mp4|mkv|vid|avi|mov|3gp)$'
+map <a-f>m filter-music
+map <a-f>i filter-images
+map <a-f>v filter-video
 
 cmd cd-to ${{
   set -ue
