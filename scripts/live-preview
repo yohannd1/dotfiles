@@ -274,7 +274,7 @@
     {:status 404 :body "???"}))
 
 (def arg-spec
-  '(:description "live previewer for acrylic documents"
+  '(:description "live previewer for a few filetypes"
 
     :options
     ({:name file :short -f :long --file

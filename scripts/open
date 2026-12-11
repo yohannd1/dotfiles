@@ -370,7 +370,7 @@
       :runpage ["odt2txt" file])
 
   # general project files
-  (mt :ext ["aseprite"] :gui ["aseprite" file])
+  (mt :ext ["aseprite" "ase"] :gui ["aseprite" file])
   (when (m :ext ["kra"])
     (t :gui ["@krita" file])
     (t :gui ["krita" file]))
