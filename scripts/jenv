@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+
+set -ue
+
+projDir=$(upfind project.janet) || {
+  printf >&2 "could not find project.janet\n"
+  exit 1
+}
+
+if [ ! -d venv ]; then
+  printf >&2 "venv folder not found\n"
+  exit 1
+fi
+
+set +ue
+. venv/bin/activate
+set -ue
+
+janet-pm "$@"
