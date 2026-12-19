@@ -1,13 +1,16 @@
 (use dotf-utils)
 
 (defn git/status [repo-dir]
-  (defn parse-line [[pfx desc]]
-    (def desc (string/trim desc))
-    (case pfx
-      "??" [:unknown desc]
-      "M" [:modified desc]
-      "A" [:added desc]
-      (error (string "unknown prefix: " pfx))))
+  (defn parse-line [[pfx file]]
+    (def file (string/trim file))
+    (def pfx-map
+      {"??" :unknown
+       "M" :modified
+       "A" :added
+       "D" :deleted})
+    (def pfx-kw (in pfx-map pfx))
+    (assert pfx-kw (string "uknown prefix: " pfx))
+    [pfx-kw file])
 
   (def cmd-output (run<stdout ["git" "-C" repo-dir "status" "-u" "--short"]))
   (unless cmd-output
