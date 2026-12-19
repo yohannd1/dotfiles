@@ -216,14 +216,19 @@
         (defer (:disconnect *reload-bqueue* code)
           (forever
             (def _ (ev/take ch))
-            # FIXME: since the stream gets old, it errors out. Is there a way to maybe check if `conn` is dead? (see `on-error`)
+            # FIXME: since the stream gets old, it errors out. Is there a way
+            # to maybe check if `conn` is dead? (see `on-error`)
             (yield "data: reload\n\n")))))
 
-    (defn on-error [e]
-      # See (TODO : PR link here)
-      # "Broken pipe" errors are usually alright (in the case of aborted connections) so we can just ignore them
-      (unless (= e "Broken pipe")
-        (eprint "got error while replying: " e)))
+    (defn on-error [err fib]
+      # "Broken pipe" errors are usually alright (in the case of aborted
+      # connections) so we can just ignore them.
+      #
+      # NOTE: at the moment this doesn't work on master spork/http. I made a PR
+      # to add this feature - https://github.com/janet-lang/spork/pull/306
+      (unless (= err "Broken pipe")
+        (eprint "got error while replying: " err)
+        (debug/stacktrace err)))
 
     {:status 200 :headers headers :body body-fiber :error on-error})
 

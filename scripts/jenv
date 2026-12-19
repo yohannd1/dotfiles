@@ -7,13 +7,15 @@ projDir=$(upfind project.janet) || {
   exit 1
 }
 
+cd "$projDir"
+
 if [ ! -d venv ]; then
   printf >&2 "venv folder not found\n"
   exit 1
 fi
 
 set +ue
-. venv/bin/activate
+. ./venv/bin/activate
 set -ue
 
 janet-pm "$@"
