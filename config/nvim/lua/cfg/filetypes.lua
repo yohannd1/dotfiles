@@ -159,6 +159,7 @@ ext_ft.buzz = "buzz"
 ext_ft.clj = "clojure"
 ext_ft.fx = "c"
 ext_ft.gml = "gml"
+ext_ft.pest = "pest"
 ext_ft.h = "c"
 ext_ft.jl = "julia"
 ext_ft.mpp = "cpp"
@@ -428,6 +429,17 @@ ft.tex = function()
 end
 
 ft.plaintex = ft.tex
+
+ft.pest = function()
+  setLocals {
+    syntax = "javascript",
+    commentstring = "// %s",
+    comments = "sO:* -,mO:*  ,exO:*/,s1:/*,mb:*,ex:*/,:///,://",
+    textwidth = 999,
+  }
+  vim.cmd("setlocal formatoptions+=cro")
+  setSpaceIndent(4)
+end
 
 ft.zig = function()
   local found = vim.fs.root(0, "build.zig") ~= nil
