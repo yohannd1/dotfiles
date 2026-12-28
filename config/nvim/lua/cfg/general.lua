@@ -224,20 +224,41 @@ autocmd({"BufEnter"}, {
 -- vim.g.rifle_split_direction = utils.os.is_android and "down" or "right"
 
 local trimLastLine = function(t)
-  while vim.trim(t[#t]) == "" do
-    t[#t] = nil
+  local running = true
+  while running do
+    local len = #t
+    if len == 0 then
+      running = false
+    elseif vim.trim(t[len]) == "" then
+      t[len] = nil
+    else
+      running = false
+    end
   end
 end
 
--- Search for a regex in the current directory and fill the location
--- list
-local searchExprLoc = function(s)
-  -- Before this, I used to use: vim.cmd(("silent grep %s"):format(s))
-  local cmd = {"rg", "--vimgrep", "--no-hidden", "--no-heading", "--", s}
-  local proc = vim.system(cmd, { text = true }):wait()
-  local lines = vim.split(proc.stdout, "\n")
+local runGetStdout = function(cmd)
+  local res = vim.system(cmd, { text = true }):wait()
+  if res.code == 0 then
+    return res.stdout
+  else
+    error(("Error while running %s: %s"):format(vim.inspect(cmd), res.stderr))
+  end
+end
+
+local runGetLines = function(cmd)
+  local lines = vim.split(runGetStdout(cmd), "\n")
   trimLastLine(lines)
-  vim.fn.setqflist({}, "r", { title = "Search results for " .. s, lines = lines })
+  return lines
+end
+
+-- Search for a regex in the current directory and fill the location list
+local searchExprLoc = function(expr)
+  vim.fn.setqflist({}, "r", {
+    title = "Search results for " .. expr,
+    lines = runGetLines({"rg", "--vimgrep", "--no-hidden", "--no-heading",
+      "--", expr}),
+  })
   vim.cmd.copen()
 end
 
@@ -258,11 +279,11 @@ end, { nargs = "*" })
 create_cmd("AcrMentionedIn", function()
   local parent_dir = vim.fn.expand("%:h")
   local current_path = vim.fn.expand("%f")
-  vim.cmd(("Find %q %q"):format(current_path:gsub("%.acr$", ""), parent_dir))
+  searchExprLoc(current_path:gsub("%.acr$", ""))
   vim.cmd.copen()
 end, { nargs = 0 })
 
-create_cmd("AcrImportant", [[Find '\%important']], { nargs = 0 })
+create_cmd("AcrImportant", lazy(searchExprLoc, "\\%important"), { nargs = 0 })
 create_cmd("AcrTaskRepeat", ".!acr-task-repeat", { nargs = 0 }) -- TODO: actually make this real lmao
 create_cmd("AcrAllTasks", function()
   local proc = vim.system({"acr-tasks", "list", "--vim-quickfix"}, { text = true }):wait()
@@ -315,7 +336,7 @@ create_cmd("ProgSnipLine", function()
   vim.env.PROGSNIP_FTYPE = vim.bo.filetype
   vim.cmd(".!progsnip")
   vim.env.PROGSNIP_FTYPE = nil
-end)
+end, {})
 -- create_cmd("ProgSnipVisual", function()
 --   local text = M.getVisualRegion()
 --   local obj = vim.system({"progsnip"}, { text = true, stdin = text }):wait()
