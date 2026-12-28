@@ -205,6 +205,7 @@ forChars("ic", function(m)
   -- Android hardware keyboard pain
   mapE("c", "``<Left>")
   mapE("u", "^")
+  mapE("t", "~")
 end)
 
 -- Buffer navigation
